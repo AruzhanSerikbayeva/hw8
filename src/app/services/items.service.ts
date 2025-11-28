@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 
 export interface Item {
   id: number;
@@ -19,24 +18,17 @@ export class ItemsService {
 
   constructor(private http: HttpClient) {}
 
+  // Получение списка товаров с бэкенд-поиском
   getItems(query?: string): Observable<Item[]> {
-    return this.http.get<Item[]>(this.apiUrl).pipe(
-      map(items => {
-        if (!query) return items;
-
-        const q = query.toLowerCase();
-
-        return items.filter(item => {
-          const isIdMatch = item.id.toString() === q;
-          const isTitleMatch = item.title.toLowerCase().includes(q);
-          return isIdMatch || isTitleMatch;
-        });
-      })
-    );
+    let params = new HttpParams();
+    if (query) {
+      params = params.set('q', query); // Отправляем query на бэк
+    }
+    return this.http.get<Item[]>(this.apiUrl, { params });
   }
 
+  // Получение одного товара по ID
   getItemById(id: number | string): Observable<Item> {
     return this.http.get<Item>(`${this.apiUrl}/${id}`);
   }
 }
-

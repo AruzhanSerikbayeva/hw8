@@ -1,8 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { ItemsService } from '../../../../services/items.service';
-import { Item } from '../../../../services/items.service';
 import { CommonModule } from '@angular/common';
+import { Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
+import { Item } from '../../../../services/items.service';
+import * as ItemsActions from '../../items/state/items.actions';
+import * as ItemsSelectors from '../../items/state/items.selectors';
 
 @Component({
   selector: 'app-item-details',
@@ -12,19 +15,20 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./item-details.css']
 })
 export class ItemDetailsComponent implements OnInit {
-  item?: Item;
-  loading = true;
-  error = '';
+  item$!: Observable<Item | null>;
+  loading$!: Observable<boolean>;
+  error$!: Observable<string | null>;
 
-  constructor(private route: ActivatedRoute, private service: ItemsService) {}
+  constructor(private route: ActivatedRoute, private store: Store) {}
 
   ngOnInit() {
+    this.item$ = this.store.select(ItemsSelectors.selectSelectedItem);
+    this.loading$ = this.store.select(ItemsSelectors.selectItemLoading);
+    this.error$ = this.store.select(ItemsSelectors.selectItemError);
+
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
-      this.service.getItemById(id).subscribe({
-        next: data => { this.item = data; this.loading = false; },
-        error: () => { this.error = 'Item not found'; this.loading = false; }
-      });
+      this.store.dispatch(ItemsActions.loadItem({ id }));
     }
   }
 }

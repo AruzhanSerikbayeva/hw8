@@ -5,15 +5,20 @@ import {
 } from '@angular/core';
 
 import { provideRouter } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http'; // ← ДОБАВИТЬ
+import { provideHttpClient } from '@angular/common/http';
 
 import { routes } from './app.routes';
-// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
 
-// Your web app's Firebase configuration
+// NgRx imports
+import { provideStore } from '@ngrx/store';
+import { provideEffects } from '@ngrx/effects';
+import { provideStoreDevtools } from '@ngrx/store-devtools';
+
+// items reducer + effects
+import { itemsReducer } from './pages/admin/items/state/items.reducer';
+import { ItemsEffects } from './pages/admin/items/state/items.effects';
+
 const firebaseConfig = {
   apiKey: "AIzaSyC_ipo21kL0HGBky76AgGIhhNhNn894vOg",
   authDomain: "angular-firebase-app-76190.firebaseapp.com",
@@ -23,7 +28,6 @@ const firebaseConfig = {
   appId: "1:742559240980:web:43fad2fa19ac27cf79a801"
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
 export const appConfig: ApplicationConfig = {
@@ -31,6 +35,11 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient() // ← ВОТ ЭТО нужно, чтобы работали API-запросы
+    provideHttpClient(),
+
+    // NgRx
+    provideStore({ items: itemsReducer }),
+    provideEffects([ItemsEffects]),
+    provideStoreDevtools() // при желании можно передать { maxAge:25 }
   ]
 };

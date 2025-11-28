@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { RouterModule, Router } from '@angular/router'; // ✅ добавили RouterModule
 import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-signup',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule], // ✅ добавили RouterModule
   templateUrl: './signup.html',
   styleUrls: ['./signup.css']
 })
@@ -24,7 +24,6 @@ export class SignupComponent {
     this.errorMsg = '';
 
     try {
-      // ✅ Исправлено: используем signup вместо register
       await this.auth.signup(this.email, this.password);
       this.router.navigate(['/profile']);
     } catch (e: any) {

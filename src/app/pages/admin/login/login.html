@@ -25,7 +25,7 @@
       required
     >
 
-    <!-- Кнопка логина с ripple -->
+    <!-- Кнопка логина -->
     <div class="button">
       <input type="submit" [value]="loading ? 'Loading...' : 'Login'">
       <span class="rip1"></span>
@@ -34,7 +34,9 @@
 
     <!-- Ссылки -->
     <div class="links">
-      <a routerLink="/signup">Sign up</a>
+      <span>Don’t have an account? </span>
+      <a routerLink="/signup">Sign up →</a>
+      <br>
       <a href="#">Forgot your password?</a>
     </div>
   </form>

@@ -1,34 +1,18 @@
-<!-- <div class="search-bar">
-  <input type="text" [(ngModel)]="searchQuery" placeholder="Search by ID or title...">
-  <button (click)="search()">Search</button>
-</div>
-
-<div *ngIf="loading">Loading...</div>
-<div *ngIf="error">{{ error }}</div>
-
-<div class="items-grid">
-  <app-item-card *ngFor="let item of items" [item]="item"></app-item-card>
-</div>
-
-<div *ngIf="items.length === 0 && !loading">
-  No items found.
-</div> -->
-
 <div class="search-bar">
   <input type="text" [(ngModel)]="searchQuery" (input)="onSearchInput()" placeholder="Search by name or ID..." />
 </div>
 
-<div *ngIf="loading" class="loading">
+<div *ngIf="(loading$ | async)" class="loading">
   <svg class="animate-spin h-8 w-8 text-indigo-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
   </svg>
 </div>
 
-<div *ngIf="error" class="error">{{ error }}</div>
+<div *ngIf="(error$ | async) as error" class="error">{{ error }}</div>
 
 <div class="items-grid">
-  <app-item-card *ngFor="let item of items" [item]="item"></app-item-card>
+  <app-item-card *ngFor="let item of (items$ | async)" [item]="item"></app-item-card>
 </div>
 
-<div *ngIf="items.length === 0 && !loading" class="no-items">No items found.</div>
+<div *ngIf="(items$ | async)?.length === 0 && !(loading$ | async)" class="no-items">No items found.</div>
